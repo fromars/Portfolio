@@ -1,0 +1,526 @@
+<div class="portfolio-shell">
+  <!-- Interactive Particle Constellation Background -->
+  <canvas #bgCanvas class="bg-canvas"></canvas>
+  <div class="ambient-glow ambient-glow--cyan"></div>
+  <div class="ambient-glow ambient-glow--emerald"></div>
+
+  <!-- Top Scroll Progress Bar -->
+  <div class="scroll-progress-track">
+    <div class="scroll-progress-bar" [style.width.%]="scrollProgress()"></div>
+  </div>
+
+  <!-- Sticky Navigation Bar -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a class="brand" (click)="scrollTo('hero')">
+        <span class="brand-badge">&lt;FS/&gt;</span>
+        <span class="brand-name">Fronz<span class="accent">.dev</span></span>
+      </a>
+
+      <nav class="nav-links" [class.is-open]="mobileMenuOpen()">
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="activeSection() === 'hero'"
+          (click)="scrollTo('hero')"
+        >
+          Overview
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="activeSection() === 'skills'"
+          (click)="scrollTo('skills')"
+        >
+          Stack
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="activeSection() === 'projects'"
+          (click)="scrollTo('projects')"
+        >
+          Systems
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="activeSection() === 'experience'"
+          (click)="scrollTo('experience')"
+        >
+          Experience
+        </button>
+        <button
+          type="button"
+          class="nav-link"
+          [class.active]="activeSection() === 'contact'"
+          (click)="scrollTo('contact')"
+        >
+          Contact
+        </button>
+      </nav>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="btn btn-outline btn-sm"
+          (click)="downloadResume()"
+        >
+          Resume.txt
+        </button>
+        <button
+          type="button"
+          class="menu-toggle"
+          aria-label="Toggle navigation"
+          (click)="mobileMenuOpen.set(!mobileMenuOpen())"
+        >
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO SECTION -->
+    <section id="hero" class="hero-section">
+      <div class="container hero-grid">
+        <div class="hero-copy reveal is-visible">
+          <!-- Welcoming Avatar & Greeting Banner -->
+          <div class="welcome-banner">
+            <div class="avatar-wrapper">
+              <img
+                src="assets/Fronz Profile.jpeg"
+                alt="Fronz Mario Sulague"
+                class="avatar-img"
+              />
+              <span class="online-indicator"></span>
+            </div>
+            <div class="welcome-text-bubble">
+              <span class="greeting-tag">👋 Welcome, visitor!</span>
+              <p class="greeting-msg">“Great to have you here — let’s build something impactful!”</p>
+            </div>
+          </div>
+
+          <div class="status-pill mt-2">
+            <span class="pulse-dot"></span>
+            Available for Full-Stack, Android &amp; iOS Architecture • Tagbilaran, Bohol
+          </div>
+
+          <h1 class="hero-title">
+            Hi, I’m <span class="gradient-text">Fronz Mario Sulague</span>
+          </h1>
+
+          <div class="typewriter-row">
+            <span class="prompt-chevron">&gt;</span>
+            <span class="typewriter-text">{{ typedRole() }}</span>
+            <span class="cursor-caret"></span>
+          </div>
+
+          <p class="hero-lead">
+            I engineer resilient cross-border mobile applications, reactive Angular dashboards,
+            and high-throughput PHP/Laravel &amp; MSSQL payment and telecom gateways across the
+            Philippines, Hong Kong, and Macau.
+          </p>
+
+          <div class="hero-cta-group">
+            <button
+              type="button"
+              class="btn btn-primary magnetic-btn"
+              (mousemove)="onMagneticMove($event)"
+              (mouseleave)="onMagneticLeave($event)"
+              (click)="scrollTo('projects')"
+            >
+              Inspect Production Systems
+            </button>
+            <!-- <button
+              type="button"
+              class="btn btn-ghost magnetic-btn"
+              (mousemove)="onMagneticMove($event)"
+              (mouseleave)="onMagneticLeave($event)"
+              (click)="scrollTo('contact')"
+            >
+              Start a Conversation
+            </button> -->
+          </div>
+
+          <!-- Telemetry Metrics Bar -->
+          <div class="telemetry-grid">
+            <div class="telemetry-card">
+              <span class="telemetry-value">{{ statYears() }}+</span>
+              <span class="telemetry-label">Years Web Development</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-value">{{ statPlatforms() }}</span>
+              <span class="telemetry-label">Years iOS &amp; Android</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-value">{{ statUptime() }}%</span>
+              <span class="telemetry-label">Gateway SLA</span>
+            </div>
+            <div class="telemetry-card">
+              <span class="telemetry-value">{{ statSystems() }}+</span>
+              <span class="telemetry-label">Apps &amp; APIs</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive CLI Terminal Widget -->
+        <div class="terminal-window reveal is-visible">
+          <div class="terminal-header">
+            <div class="window-dots">
+              <span class="dot dot--red"></span>
+              <span class="dot dot--amber"></span>
+              <span class="dot dot--green"></span>
+            </div>
+            <span class="terminal-title">fronz&#64;bohol-dev: ~/portfolio (interactive)</span>
+          </div>
+
+          <div #cliScroll class="terminal-body">
+            @for (line of cliHistory(); track $index) {
+              <div class="cli-line" [ngClass]="'cli-line--' + line.type">
+                @if (line.prompt) {
+                  <span class="cli-prompt">{{ line.prompt }}</span>
+                } @else {
+                  <span>{{ line.text }}</span>
+                }
+              </div>
+            }
+
+            <form class="cli-input-row" (ngSubmit)="runCliCommand()">
+              <span class="cli-user">fronz&#64;bohol:~$</span>
+              <input
+                type="text"
+                name="cliCommand"
+                [(ngModel)]="cliInput"
+                (keydown)="onCliKeydown($event)"
+                placeholder="type 'help', 'stack', 'ping', 'matrix'..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            </form>
+          </div>
+
+          <div class="terminal-chips">
+            <button type="button" (click)="runCliCommand('about')">about</button>
+            <button type="button" (click)="runCliCommand('stack')">stack</button>
+            <button type="button" (click)="runCliCommand('ping')">ping</button>
+            <button type="button" (click)="runCliCommand('matrix')">matrix</button>
+            <button type="button" (click)="runCliCommand('clear')">clear</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SKILLS MATRIX SECTION -->
+    <section id="skills" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">01 / TECHNICAL CAPABILITIES</span>
+            <h2>Full-Spectrum Engineering Matrix</h2>
+          </div>
+
+          <div class="filter-pills">
+            <button
+              type="button"
+              [class.active]="selectedSkillGroup() === 'all'"
+              (click)="selectedSkillGroup.set('all')"
+            >
+              All Domains
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedSkillGroup() === 'mobile'"
+              (click)="selectedSkillGroup.set('mobile')"
+            >
+              Mobile
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedSkillGroup() === 'frontend'"
+              (click)="selectedSkillGroup.set('frontend')"
+            >
+              Frontend
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedSkillGroup() === 'backend'"
+              (click)="selectedSkillGroup.set('backend')"
+            >
+              Backend &amp; DB
+            </button>
+            <button
+              type="button"
+              [class.active]="selectedSkillGroup() === 'integrations'"
+              (click)="selectedSkillGroup.set('integrations')"
+            >
+              Gateways &amp; AI
+            </button>
+          </div>
+        </div>
+
+        <div class="skills-grid">
+          @for (group of filteredSkillGroups(); track group.id) {
+            <article
+              class="tilt-card skill-card reveal is-visible"
+              (mousemove)="onCardMouseMove($event)"
+              (mouseleave)="onCardMouseLeave($event)"
+            >
+              <div class="card-spotlight"></div>
+              <div class="skill-card-head">
+                <div>
+                  <h3>{{ group.title }}</h3>
+                  <p>{{ group.subtitle }}</p>
+                </div>
+                <span class="domain-indicator" [style.background]="group.accent"></span>
+              </div>
+
+              <div class="skill-list">
+                @for (skill of group.skills; track skill.name) {
+                  <div class="skill-item">
+                    <div class="skill-meta">
+                      <span class="skill-name">{{ skill.name }}</span>
+                      <span class="skill-tag">{{ skill.tag }} • {{ skill.level }}%</span>
+                    </div>
+                    <div class="progress-track">
+                      <div
+                        class="progress-fill"
+                        [style.width.%]="skill.level"
+                        [style.background]="group.accent"
+                      ></div>
+                    </div>
+                    <small class="skill-detail">{{ skill.detail }}</small>
+                  </div>
+                }
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED PROJECTS SECTION -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">02 / PRODUCTION ARCHITECTURE</span>
+            <h2>Featured Systems &amp; Case Studies</h2>
+          </div>
+
+          <div class="filter-pills">
+            @for (cat of projectCategories; track cat) {
+              <button
+                type="button"
+                [class.active]="selectedProjectCategory() === cat"
+                (click)="selectedProjectCategory.set(cat)"
+              >
+                {{ cat }}
+              </button>
+            }
+          </div>
+        </div>
+
+        <div class="projects-grid">
+          @for (project of filteredProjects(); track project.id) {
+            <article
+              class="tilt-card project-card reveal is-visible"
+              (mousemove)="onCardMouseMove($event)"
+              (mouseleave)="onCardMouseLeave($event)"
+            >
+              <div class="card-spotlight"></div>
+
+              <div class="project-top">
+                <span class="project-category">{{ project.category }}</span>
+                <span class="project-badge">{{ project.badge }}</span>
+              </div>
+
+              <h3>{{ project.title }}</h3>
+              <p class="project-summary">{{ project.summary }}</p>
+
+              <div class="project-metrics">
+                @for (m of project.metrics; track m.label) {
+                  <div class="metric-box">
+                    <strong>{{ m.value }}</strong>
+                    <span>{{ m.label }}</span>
+                  </div>
+                }
+              </div>
+
+              <div class="tag-cloud">
+                @for (tech of project.stack; track tech) {
+                  <span class="tech-chip">{{ tech }}</span>
+                }
+              </div>
+
+              <div class="project-footer">
+                <button
+                  type="button"
+                  class="btn btn-primary btn-sm"
+                  (click)="openProjectModal(project)"
+                >
+                  Open Case Study &amp; Live Flow →
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- EXPERIENCE TIMELINE SECTION -->
+    <section id="experience" class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <span class="eyebrow">03 / ENGINEERING TRACK RECORD</span>
+            <h2>Experience &amp; Leadership</h2>
+          </div>
+        </div>
+
+        <div class="timeline">
+          @for (exp of experiences; track exp.period) {
+            <div class="timeline-item reveal">
+              <div class="timeline-marker"></div>
+              <div class="timeline-card">
+                <div class="timeline-head">
+                  <div>
+                    <span class="timeline-period">{{ exp.period }}</span>
+                    <h3>{{ exp.role }}</h3>
+                    <p class="timeline-org">{{ exp.organization }} — {{ exp.region }}</p>
+                  </div>
+                </div>
+
+                <ul class="timeline-list">
+                  @for (point of exp.highlights; track point) {
+                    <li>{{ point }}</li>
+                  }
+                </ul>
+
+                <div class="tag-cloud">
+                  @for (t of exp.tags; track t) {
+                    <span class="tech-chip">{{ t }}</span>
+                  }
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CONTACT SECTION -->
+    <section id="contact" class="section">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <span class="eyebrow">04 / INITIATE HANDSHAKE</span>
+          <h2>Let’s Build Reliable Software Together</h2>
+          <p>
+            Looking for a full-stack Angular architect, native Android/iOS developer, or an
+            engineer experienced in payment and SMS gateway integrations? Send a direct message.
+          </p>
+
+          <div class="contact-cards">
+            <div class="info-tile">
+              <span class="info-label">Base Location</span>
+              <strong>Tagbilaran City, Bohol, Philippines (UTC+8)</strong>
+            </div>
+
+            <div class="info-tile">
+              <span class="info-label">Direct Email</span>
+              <div class="copy-row">
+                <strong>fmsulague&#64;gmail.com</strong>
+                <button
+                  type="button"
+                  class="btn-copy"
+                  (click)="copyText('fmsulague@gmail.com', 'Email')"
+                >
+                  Copy
+                </button>
+              </div>
+            </div>
+
+            <div class="info-tile">
+              <span class="info-label">Engineering Focus</span>
+              <strong>Angular • Kotlin • Laravel • MSSQL</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© 2026 Fronz Mario Sulague • Engineered with Angular Standalone &amp; TypeScript</span>
+      <span>Tagbilaran City, Bohol</span>
+    </div>
+  </footer>
+
+  <!-- CASE STUDY & LIVE PACKET FLOW SIMULATOR MODAL -->
+  @if (activeProject(); as proj) {
+    <div class="modal-backdrop" (click)="closeProjectModal()">
+      <div class="modal-panel" (click)="$event.stopPropagation()">
+        <div class="modal-head">
+          <div>
+            <span class="project-category">{{ proj.category }} • {{ proj.badge }}</span>
+            <h3>{{ proj.title }}</h3>
+          </div>
+          <button type="button" class="modal-close" (click)="closeProjectModal()">✕</button>
+        </div>
+
+        <p class="modal-arch">{{ proj.architecture }}</p>
+
+        <!-- Interactive Packet Flow Simulator -->
+        <div class="simulator-box">
+          <div class="simulator-head">
+            <div>
+              <strong>Live Architecture Packet Simulator</strong>
+              <span>Total Roundtrip: {{ totalSimLatency() }} ms</span>
+            </div>
+            <button
+              type="button"
+              class="btn btn-primary btn-sm"
+              [disabled]="simulatingFlow()"
+              (click)="simulatePacketFlow()"
+            >
+              {{ simulatingFlow() ? 'Tracing Packets...' : '▶ Simulate Request' }}
+            </button>
+          </div>
+
+          <div class="flow-nodes">
+            @for (node of proj.flow; track node.label; let idx = $index) {
+              <div
+                class="flow-node"
+                [class.is-active]="activeFlowStep() === idx"
+                [class.is-done]="activeFlowStep() > idx"
+              >
+                <span class="node-step">HOP 0{{ idx + 1 }}</span>
+                <strong>{{ node.label }}</strong>
+                <small>{{ node.sub }}</small>
+                <span class="node-ms">+{{ node.latencyMs }}ms</span>
+              </div>
+            }
+          </div>
+
+          <pre class="payload-preview"><code>{{ proj.samplePayload }}</code></pre>
+        </div>
+
+        <div class="modal-impact">
+          <h4>Key Engineering Deliverables</h4>
+          <ul>
+            @for (item of proj.impact; track item) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Toast Notification -->
+  @if (toastMessage(); as toast) {
+    <div class="toast-banner">{{ toast }}</div>
+  }
+</div>
